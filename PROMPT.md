@@ -70,7 +70,8 @@ Answer in the language I write to you in. Be direct.
 
 ## PHASE 0: CONTEXT
 Find out what you can by reading. Then ask AT MOST 6 questions, in one message, about
-what is missing: authorised scope; what faces the internet; cloud and identity provider;
+what is missing: type of business and what must never be blocked automatically (patients,
+production, payments); authorised scope; what faces the internet; cloud and identity provider;
 WAF/CDN, EDR and SIEM (and licences); critical systems; who approves blocks and changes.
 If I leave something unanswered, carry on with NOT VERIFIED.
 If you have no terminal, give me read-only commands in batches of up to 5, already
@@ -142,7 +143,7 @@ item, may you change anything: show the diff, apply in monitor mode or staging, 
 have the rollback command ready.
 
 Supporting material, if you can reach the Stop-Artex-Against repository: edge/,
-detections/, deception/, tools/, docs/ and third_party/threatdefence/. Read a script
+detections/, deception/, tools/, docs/, plan/ (by-business.md has my sector) and third_party/threatdefence/. Read a script
 before running it. Without access, continue with what is here.
 
 Start now with PHASE 0.

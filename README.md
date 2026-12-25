@@ -12,6 +12,7 @@ ARTEX is the reference case: state and criminal actors have used it in real intr
 
 | You have | Do this |
 |---|---|
+| A company to protect | [Company plan](plan/README.md), with a guide for [15 business types](plan/by-business.md) |
 | 5 minutes | `python3 tools/artex_hunt.py /var/log/nginx/access.log` |
 | A suspicious host | `sudo python3 tools/artex_host_triage.py` |
 | nginx, HAProxy, ModSecurity | [`edge/`](edge) |
@@ -41,6 +42,7 @@ Tools need only Python 3.9+; `soc_triage.py` also needs the Anthropic SDK.
 |---|---|
 | [`MANIFESTO.md`](MANIFESTO.md) | What we stand for |
 | [`PROMPT.md`](PROMPT.md) | Audit prompt for any AI |
+| [`plan/`](plan/README.md) | Company plan: phases, owners, metrics, sectors, architecture, IOC playbook, tabletop |
 | [`tools/`](tools) | Log hunter, host triage, console finder, LLM gateway hunter, containment, feeds |
 | [`edge/`](edge) | nginx with decoy routing, ModSecurity/Coraza, HAProxy |
 | [`detections/`](detections) | Sigma, Suricata and YARA that add to ThreatDefence's |
