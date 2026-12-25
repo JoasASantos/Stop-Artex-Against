@@ -9,8 +9,8 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 dst="$root/third_party/threatdefence"
 tmp=$(mktemp -d "$root/third_party/.sync.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT
-git -C "$src" archive "$rev" LICENSE frameworks/artex behaviors general waf decoys feeds/by-framework/artex | tar -x -C "$tmp"
-printf 'Source: https://github.com/ThreatDefence/agentic-attack-detections\nCommit: %s\nLicense: MIT (see LICENSE)\nSubset: frameworks/artex, behaviors, general, waf, decoys, feeds/by-framework/artex\nFiles are unmodified.\n' "$rev" > "$tmp/SOURCE.txt"
+git -C "$src" archive "$rev" LICENSE frameworks behaviors general waf decoys feeds/by-framework | tar -x -C "$tmp"
+printf 'Source: https://github.com/ThreatDefence/agentic-attack-detections\nCommit: %s\nLicense: MIT (see LICENSE)\nSubset: frameworks, behaviors, general, waf, decoys, feeds/by-framework\nFiles are unmodified.\n' "$rev" > "$tmp/SOURCE.txt"
 rm -rf "$dst"
 mv "$tmp" "$dst"
 trap - EXIT

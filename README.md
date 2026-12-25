@@ -1,8 +1,10 @@
 # Stop Artex Against
 
-Defences against **ARTEX** and similar AI attack agents: an audit prompt, detection, edge configuration, decoys, containment, indicators and response guides.
+Open defences against **Agentic Offensive Frameworks**: an audit prompt, detection, edge configuration, decoys, containment, indicators and response guides.
 
-ARTEX is an autonomous AI pentest framework. State and criminal actors have used it in real intrusions since August 2026. It invents no new techniques; it tries the old ones in parallel, adapts within minutes and does not get tired. No single layer stops it, so this repository works in layers.
+> **This is not only about ARTEX.** It is about any system that hands an intrusion to AI agents: ARTEX and its forks, Cairn, PentAGI, CyberStrikeAI, HexStrike, Strix, and the next one. We defend against a way of attacking, not a name. **Read the [Manifesto](MANIFESTO.md).**
+
+ARTEX is the reference case: state and criminal actors have used it in real intrusions since August 2026, and it is the best documented. These frameworks invent no new techniques; they try the old ones in parallel, adapt within minutes and do not get tired. No single layer stops them, so this repository works in layers. What covers every framework and what is ARTEX-specific is spelled out in [docs/frameworks.md](docs/frameworks.md).
 
 ## Start here
 
@@ -37,6 +39,7 @@ Tools need only Python 3.9+; `soc_triage.py` also needs the Anthropic SDK.
 
 | Folder | What |
 |---|---|
+| [`MANIFESTO.md`](MANIFESTO.md) | What we stand for |
 | [`PROMPT.md`](PROMPT.md) | Audit prompt for any AI |
 | [`tools/`](tools) | Log hunter, host triage, console finder, LLM gateway hunter, containment, feeds |
 | [`edge/`](edge) | nginx with decoy routing, ModSecurity/Coraza, HAProxy |
@@ -44,7 +47,8 @@ Tools need only Python 3.9+; `soc_triage.py` also needs the Anthropic SDK.
 | [`deception/`](deception) | Decoy app with per-client credentials, and how to avoid being spotted |
 | [`ai-agents/`](ai-agents) | SOC triage and four agent roles |
 | [`iocs/`](iocs) | 412 sourced indicators, each with an action |
-| [`docs/`](docs) | [Overview](docs/overview.md) · [Modus operandi](docs/modus-operandi.md) · [Fingerprints](docs/fingerprints.md) · [Hardening](docs/hardening.md) · [Incident response](docs/incident-response.md) · [Legal](docs/legal.md) · [Catalogue](docs/catalogue.md) |
+| [`third_party/`](third_party/threatdefence) | ThreatDefence rules for ARTEX and 80+ other framework folders |
+| [`docs/`](docs) | [Overview](docs/overview.md) · [Other frameworks](docs/frameworks.md) · [Modus operandi](docs/modus-operandi.md) · [Fingerprints](docs/fingerprints.md) · [Hardening](docs/hardening.md) · [Incident response](docs/incident-response.md) · [Legal](docs/legal.md) · [Catalogue](docs/catalogue.md) |
 
 ## What was tested
 
@@ -55,8 +59,7 @@ Tools need only Python 3.9+; `soc_triage.py` also needs the Anthropic SDK.
 | YARA | Real binaries built from v0.7.2; clean on `go`, `nuclei`, `ls` | Other forks and builds |
 | ModSecurity | 14 requests through the Coraza engine | ModSecurity itself |
 | Sigma | Converted to Splunk with pySigma | Run in a SIEM |
-| Suricata, nginx | Parsed only | Loaded in the real program: run `suricata -T` and `nginx -t` |
-| HAProxy | Nothing | Everything: run `haproxy -c` |
+| Suricata, nginx, HAProxy | Configuration loaded by the real programs in CI | Live traffic |
 | `soc_triage.py` | Real SDK with a fake HTTP server | Quality of real answers |
 | ThreatDefence content | Sigma conversion, Suricata parsing, YARA compile | The rest; see their tests |
 
@@ -67,6 +70,10 @@ Start everything in monitor mode.
 Defensive use, on systems you own or are authorised to protect. Nothing here attacks back: see [legal notes](docs/legal.md). ARTEX has legitimate users, and finding it does not tell you who is behind it.
 
 Contributions: every indicator needs a public source and an action; every rule needs a case that fires and a similar one that does not.
+
+## Credits
+
+Built on the published work of ThreatDefence, Eye Security, Aikido, Microsoft, Google, CrowdStrike, Unit 42, the FBI, academic researchers and many community repositories. Everyone is named, with authors and links, in **[CREDITS.md](CREDITS.md)**.
 
 ## Licence
 

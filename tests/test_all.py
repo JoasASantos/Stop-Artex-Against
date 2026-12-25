@@ -99,6 +99,14 @@ class Hunt(unittest.TestCase):
             self.assertIn(k, s['signals'])
         self.assertEqual(s['level'], 'high')
 
+    def test_other_frameworks(self):
+        hit = ['CyberStrikeAI/1.7.11', 'HexStrike-HTTP-Framework/1.0', 'Mozilla/5.0 (compatible; RedAmon/4.7)', 'pentest-ai/1.6.2',
+               'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Clearwing/1.0', 'NyxStrike/1.0', 'decepticon-roe/1']
+        miss = [CHROME, 'curl/8.7', 'Googlebot/2.1', 'Pingdom.com_bot', 'python-requests/2.32', 'Raptor/3 CFNetwork']
+        for u in hit + miss:
+            f = run([line('8.8.8.9', T0, '/', ua=u)])
+            self.assertEqual('ua_framework' in f.get('8.8.8.9', {}).get('signals', {}), u in hit, u)
+
     def test_tls_and_jwt(self):
         o = [json.dumps(dict(ip='8.8.8.9', ts=T0 + i, uri='/', status=200, user_agent=u, ja4='t13d')) for i, u in
              enumerate(('curl/8', 'python-requests/2', CHROME))]

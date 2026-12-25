@@ -5,7 +5,7 @@
 ## Included here
 | Project | Licence | What |
 |---|---|---|
-| [ThreatDefence/agentic-attack-detections](https://github.com/ThreatDefence/agentic-attack-detections) | MIT | Sigma, KQL, Splunk, Elastic, Suricata, Zeek, YARA, WAF rules, cloud decoys. Pinned, unmodified subset in [`third_party/threatdefence`](../third_party/threatdefence). The full project covers 40+ other frameworks: use it. |
+| [ThreatDefence/agentic-attack-detections](https://github.com/ThreatDefence/agentic-attack-detections) | MIT | Sigma, KQL, Splunk, Elastic, Suricata, Zeek, YARA, WAF rules, cloud decoys. Pinned, unmodified subset in [`third_party/threatdefence`](../third_party/threatdefence), covering ARTEX and 80+ other framework folders. The full project adds deploy packages, Splunk and Elastic bundles and releases. |
 
 ## Detections and indicators
 | Project | Licence | |

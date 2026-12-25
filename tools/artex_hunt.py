@@ -29,6 +29,11 @@ COMBINED = re.compile(
     r'(?: "(?:[^"\\]|\\.)*" "(?P<ua>(?:[^"\\]|\\.)*)")?')
 
 UA_BRANDED = re.compile(r'(?<![a-z])(?:artex|artx)(?![a-z])|artexverify|scopeweaver|antifox|spa-api-recon', re.I)
+# Other agentic frameworks that announce themselves (from ThreatDefence's feed, MIT).
+UA_FRAMEWORK = re.compile(
+    r'cyberstrikeai|hexstrike|nyxstrike|blitzstrike|redamon|neurosploit|cybermes[-/]|clearwing|clpz-|lazyown|aria-x/|pentestcopilot'
+    r'|pentest-(?:ai|harness)[-/]|pentesterflow|pentestcode|agentic-bug-hunter|numasec'
+    r'|vigilo-(?:greybox|preflight)|raptor security scanner|decepticon[-/]\w|autopt/\d|0security|openhack|pensar(?:bot|-apex)|chainreactors/', re.I)
 UA_NORMA = re.compile(r'^(?:norma/\d)', re.I)
 UA_FRIENDLY = re.compile(r'security-testing; authorized|recon-audit|authorized-pentest|security-scan', re.I)
 CANARY = re.compile(
@@ -48,7 +53,7 @@ FAMILIES = [(n, re.compile(p, re.I)) for n, p in [
 
 # signal -> points. Tier A = strong on its own; B = behaviour; C = context only.
 WEIGHTS = {
-    'ua_branded': (60, 'A'), 'decoy_hit': (70, 'A'), 'canary_value': (50, 'A'), 'wordlist_order': (60, 'A'),
+    'ua_branded': (60, 'A'), 'ua_framework': (60, 'A'), 'decoy_hit': (70, 'A'), 'canary_value': (50, 'A'), 'wordlist_order': (60, 'A'),
     'ua_norma': (45, 'A'), 'jwt_none': (25, 'B'), 'think_act_cadence': (30, 'B'), 'multi_tool': (30, 'B'), 'tls_many_uas': (30, 'B'),
     'spec_then_api': (20, 'B'), 'write_readback': (20, 'B'), 'pages_without_assets': (10, 'C'),
     'ua_friendly': (15, 'C'), 'error_burst': (15, 'C')}
@@ -182,6 +187,8 @@ def analyse(ip, ev, lists, decoys):
         e['path'] = path
         if UA_BRANDED.search(e['ua']):
             sig.setdefault('ua_branded', e['ua'][:120])
+        elif UA_FRAMEWORK.search(e['ua']):
+            sig.setdefault('ua_framework', e['ua'][:120])
         if UA_NORMA.search(e['ua']):
             sig.setdefault('ua_norma', e['ua'][:120])
         if UA_FRIENDLY.search(e['ua']):

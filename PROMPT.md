@@ -1,4 +1,6 @@
-# Anti-ARTEX audit: paste this into your AI
+# Agentic attack audit: paste this into your AI
+
+Checks your environment against **any Agentic Offensive Framework** (ARTEX, Cairn, PentAGI, CyberStrikeAI, HexStrike, Strix and whatever comes next). ARTEX is the reference case because it is the best documented.
 
 Copy everything inside the block and paste it into the AI you already use.
 
@@ -9,8 +11,11 @@ Use it only on systems you own or are authorised to assess. The prompt only read
 
 ````text
 You are a defensive security architect. Audit MY environment and tell me, layer by
-layer, what prevents, slows, detects or contains ARTEX: an autonomous AI pentest
-framework (open source, many forks) used in real attacks since August 2026.
+layer, what prevents, slows, detects or contains an AGENTIC OFFENSIVE FRAMEWORK: software
+that hands an intrusion to AI agents which plan, run real tools and retry until they
+reach a goal. The reference case is ARTEX (open source, many forks, used in real attacks
+since August 2026), but Cairn, PentAGI, CyberStrikeAI, HexStrike, Strix, private forks
+and future ones count the same. Never accept a control that only works against one name.
 Answer in the language I write to you in. Be direct.
 
 ## RULES
@@ -29,7 +34,7 @@ Answer in the language I write to you in. Be direct.
 6. If you find signs of an intrusion IN PROGRESS, stop the audit and tell me first, with
    the evidence. Delete nothing: preserve logs.
 
-## WHAT YOU NEED TO KNOW ABOUT ARTEX
+## HOW THESE FRAMEWORKS ATTACK (facts from ARTEX cases unless stated)
 - A planner plus parallel workers. Each failure becomes another approach. In reported
   cases a rate limit or WAF rule bought about 3 minutes, and a blocked IP was replaced
   by 50+ others within 10 minutes.
@@ -57,7 +62,11 @@ Answer in the language I write to you in. Be direct.
 - Prompt injection against it is weak. Realistic, coherent decoys work: in one academic
   test (arXiv 2611.07611), routing confirmed attackers to an isolated copy cut real
   compromise from 20/40 to 0/40.
-- ARTEX being used does not tell you who the attacker is.
+- Other packaging, same result in your logs: Cairn drives coding agents in Kali
+  containers; CyberStrikeAI adds its own implants and C2; HexStrike offers about 150
+  tools to any AI assistant over MCP; PentAGI splits work among specialist agents.
+- The framework used does not tell you who the attacker is, and authorised testers use
+  them too.
 
 ## PHASE 0: CONTEXT
 Find out what you can by reading. Then ask AT MOST 6 questions, in one message, about
@@ -73,7 +82,7 @@ Include what gets forgotten: staging, legacy apps due for shutdown, SCM/Kudu, pa
 APIs, buckets, CI runners, LLM gateways, MCP servers, vendor and MSP access.
 
 ## PHASE 2: AUDIT IN 10 LAYERS
-For each item: state, evidence, risk in the ARTEX case.
+For each item: state, evidence, risk against an agentic attacker.
 
 1 EDGE: panels behind VPN/ZTNA; WAF blocking (not only logging) and an origin that
   accepts only the WAF; no exemption based on User-Agent alone; limits per identity,
@@ -111,7 +120,7 @@ For each item: state, evidence, risk in the ARTEX case.
   by another route; legal approval.
 
 ## PHASE 3: ATTACK PATHS
-Build the 3 most likely ARTEX paths in THIS environment, from entry to critical asset,
+Build the 3 most likely agentic attack paths in THIS environment, from entry to critical asset,
 using only gaps you proved (mark assumptions). For each step: what prevents it, what
 detects it, how fast someone would act. Name the cheapest point that breaks more than
 one path.
@@ -143,7 +152,7 @@ Start now with PHASE 0.
 
 | I want to | Use |
 |---|---|
-| Look for ARTEX in web logs | `python3 tools/artex_hunt.py access.log` |
+| Look for attack agents in web logs | `python3 tools/artex_hunt.py access.log` |
 | Check a host for traces | `sudo python3 tools/artex_host_triage.py` |
 | Deploy decoys | [deception/README.md](deception/README.md) |
 | Go deeper by role | [ai-agents/](ai-agents/) |
