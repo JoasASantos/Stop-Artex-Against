@@ -1,0 +1,15 @@
+Stop Artex Against
+Copyright (c) 2026 Joas A Santos. MIT License.
+
+third_party/threatdefence/
+  Unmodified subset of https://github.com/ThreatDefence/agentic-attack-detections
+  Copyright (c) 2026 ThreatDefence Pty Ltd and contributors. MIT License:
+  third_party/threatdefence/LICENSE. Commit: third_party/threatdefence/SOURCE.txt
+
+iocs/indicators.csv and iocs/feeds/
+  Rows marked "(via ThreatDefence)" derive from the same project, same license.
+  Other rows cite the public report they come from.
+
+iocs/wordlist_order.json
+  Truncated hashes and positions computed from the wordlists of BaaRai/ARTEX
+  (AGPL-3.0). The wordlists themselves are not included.

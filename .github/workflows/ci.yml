@@ -1,0 +1,44 @@
+name: ci
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        python: ['3.9', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest discover -s tests
+      - run: python tools/build_feeds.py --check
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends nginx-light suricata yara haproxy
+      - name: yara
+        run: yara detections/yara/artex_host.yar /bin/ls
+      - name: suricata
+        run: suricata -T -S detections/suricata/artex-extra.rules -l /tmp
+      - name: nginx
+        run: |
+          sudo mkdir -p /etc/nginx/artex
+          echo '8.8.8.8 1;' | sudo tee /etc/nginx/artex/nginx-artex-flagged.conf
+          sudo cp edge/nginx/proxy.conf /etc/nginx/artex/
+          sudo openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=test -keyout /etc/ssl/site.key -out /etc/ssl/site.pem
+          printf 'events {}\nhttp { include %s/edge/nginx/artex.conf; include %s/edge/nginx/site.example.conf; }\n' "$PWD" "$PWD" > /tmp/n.conf
+          sudo nginx -t -c /tmp/n.conf
+      - name: haproxy
+        run: |
+          sudo mkdir -p /etc/haproxy/artex
+          echo 8.8.8.8 | sudo tee /etc/haproxy/artex/haproxy-artex.lst
+          sudo openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=test -keyout /tmp/k -out /tmp/c
+          sudo cat /tmp/c /tmp/k | sudo tee /etc/haproxy/site.pem > /dev/null
+          { printf 'defaults\n  mode http\n  timeout connect 5s\n  timeout client 30s\n  timeout server 30s\n'; cat edge/haproxy/artex.cfg; } > /tmp/h.cfg
+          sudo haproxy -c -f /tmp/h.cfg

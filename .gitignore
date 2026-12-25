@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+decoy.key
+*.jsonl
+containment/
+persona.json
+hunt.json
+.DS_Store

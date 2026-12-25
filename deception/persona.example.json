@@ -1,0 +1,6 @@
+{
+  "company": "CHANGE ME: a name that fits your domain",
+  "app": "CHANGE ME: a system you would plausibly run",
+  "build": "2026.11.2",
+  "server": "nginx"
+}

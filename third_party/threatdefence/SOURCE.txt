@@ -1,0 +1,5 @@
+Source: https://github.com/ThreatDefence/agentic-attack-detections
+Commit: fea26ff78075bae4fac731ad0443c84d63d0bc49
+License: MIT (see LICENSE)
+Subset: frameworks/artex, behaviors, general, waf, decoys, feeds/by-framework/artex
+Files are unmodified.

@@ -1,0 +1,73 @@
+# Stop Artex Against
+
+Defences against **ARTEX** and similar AI attack agents: an audit prompt, detection, edge configuration, decoys, containment, indicators and response guides.
+
+ARTEX is an autonomous AI pentest framework. State and criminal actors have used it in real intrusions since August 2026. It invents no new techniques; it tries the old ones in parallel, adapts within minutes and does not get tired. No single layer stops it, so this repository works in layers.
+
+## Start here
+
+**Paste [PROMPT.md](PROMPT.md) into your AI.** It audits your environment in 10 layers, read-only, and returns a plan with ready-to-use configuration.
+
+| You have | Do this |
+|---|---|
+| 5 minutes | `python3 tools/artex_hunt.py /var/log/nginx/access.log` |
+| A suspicious host | `sudo python3 tools/artex_host_triage.py` |
+| nginx, HAProxy, ModSecurity | [`edge/`](edge) |
+| Cloudflare, AWS WAF, Azure WAF | [`third_party/threatdefence/waf`](third_party/threatdefence/waf) |
+| Sentinel, Defender, Splunk, Elastic, Zeek, Suricata | [`third_party/threatdefence`](third_party/threatdefence) and [`detections/`](detections) |
+| An LLM gateway | `python3 tools/llm_gateway_hunt.py requests.jsonl` |
+| Time to set traps | [`deception/`](deception) |
+| An incident right now | [docs/incident-response.md](docs/incident-response.md) |
+
+Tools need only Python 3.9+; `soc_triage.py` also needs the Anthropic SDK.
+
+## How the layers fit
+
+```
+ request ──> edge ──────────────> application
+              │  signature, lure path
+              │  or flagged client
+              └───────────────> decoy / shadow ──> log ──┐
+ web logs ────> artex_hunt ──> soc_triage (opinion)      │
+                    │  <─────────────────────────────────┘
+                    └──> containment (expires, allowlist, cap) ──> edge
+```
+
+## Contents
+
+| Folder | What |
+|---|---|
+| [`PROMPT.md`](PROMPT.md) | Audit prompt for any AI |
+| [`tools/`](tools) | Log hunter, host triage, console finder, LLM gateway hunter, containment, feeds |
+| [`edge/`](edge) | nginx with decoy routing, ModSecurity/Coraza, HAProxy |
+| [`detections/`](detections) | Sigma, Suricata and YARA that add to ThreatDefence's |
+| [`deception/`](deception) | Decoy app with per-client credentials, and how to avoid being spotted |
+| [`ai-agents/`](ai-agents) | SOC triage and four agent roles |
+| [`iocs/`](iocs) | 412 sourced indicators, each with an action |
+| [`docs/`](docs) | [Overview](docs/overview.md) · [Modus operandi](docs/modus-operandi.md) · [Fingerprints](docs/fingerprints.md) · [Hardening](docs/hardening.md) · [Incident response](docs/incident-response.md) · [Legal](docs/legal.md) · [Catalogue](docs/catalogue.md) |
+
+## What was tested
+
+| Piece | How | Not covered |
+|---|---|---|
+| Python tools | Unit tests; ARTEX's own `harvest_static.py` against the decoy; its real wordlist replayed out of order | Traffic from a real ARTEX intrusion |
+| `artex_hunt.py` thresholds | Synthetic benign and hostile traffic | False-positive rate on your logs: measure it first |
+| YARA | Real binaries built from v0.7.2; clean on `go`, `nuclei`, `ls` | Other forks and builds |
+| ModSecurity | 14 requests through the Coraza engine | ModSecurity itself |
+| Sigma | Converted to Splunk with pySigma | Run in a SIEM |
+| Suricata, nginx | Parsed only | Loaded in the real program: run `suricata -T` and `nginx -t` |
+| HAProxy | Nothing | Everything: run `haproxy -c` |
+| `soc_triage.py` | Real SDK with a fake HTTP server | Quality of real answers |
+| ThreatDefence content | Sigma conversion, Suricata parsing, YARA compile | The rest; see their tests |
+
+Start everything in monitor mode.
+
+## Rules of the house
+
+Defensive use, on systems you own or are authorised to protect. Nothing here attacks back: see [legal notes](docs/legal.md). ARTEX has legitimate users, and finding it does not tell you who is behind it.
+
+Contributions: every indicator needs a public source and an action; every rule needs a case that fires and a similar one that does not.
+
+## Licence
+
+MIT. Third-party content keeps its own licence: see [NOTICE](NOTICE). Not affiliated with ARTEX or any vendor named here.

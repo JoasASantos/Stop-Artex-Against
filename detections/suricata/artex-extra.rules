@@ -1,0 +1,6 @@
+# Complements third_party/threatdefence/frameworks/artex/suricata. SIDs 4200001-4200099.
+# HTTP rules need cleartext or decrypted traffic.
+alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"SAA ARTEX web shell named after the intent counter"; flow:established,to_server; http.uri; pcre:"/\/(?:i\d{3,5}|zz\d{4,5}\w*)\.(?:aspx?|ashx|jspx?|php)(?:$|\?)/i"; classtype:web-application-attack; sid:4200001; rev:1;)
+alert http $HOME_NET any -> any any (msg:"SAA ARTEX console served from your network"; flow:established,to_client; http.response_body; content:"Autonomous Penetration Testing Console"; nocase; classtype:policy-violation; sid:4200002; rev:1;)
+alert http $HOME_NET any -> any any (msg:"SAA ARTEX console asks for authentication"; flow:established,to_client; http.header; content:"realm=|22|ARTEX"; nocase; classtype:policy-violation; sid:4200003; rev:1;)
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"SAA ARTEX prompt leaving for an LLM"; flow:established,to_server; http.request_body; content:"[[ARTEX_DATA nonce="; classtype:trojan-activity; sid:4200004; rev:1;)

@@ -1,0 +1,19 @@
+title: Web script named after the ARTEX intent counter
+id: 5b0d3c0e-7f0b-4c55-9a55-3f6b1c1b7a01
+status: experimental
+description: ARTEX works in tasks/<task>/i<intent> and tends to name what it drops after that counter (i4028.asp) or zz<intent>. Survives a User-Agent change.
+references:
+    - https://www.s-rminform.com/latest-thinking/artex-in-the-wild-lessons-from-responding-to-agentic-ai-attacks
+author: Stop Artex Against
+date: 2026-12-25
+tags: [attack.persistence, attack.t1505.003]
+logsource:
+    category: file_event
+    product: windows
+detection:
+    name:
+        TargetFilename|re: '(?i)\\(?:i\d{3,5}|zz\d{4,5}\w*)\.(?:aspx?|ashx|jspx?|php)$'
+    condition: name
+falsepositives:
+    - Applications that generate scripts named i<number>
+level: high

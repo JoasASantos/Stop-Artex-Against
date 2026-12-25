@@ -1,0 +1,24 @@
+title: ARTEX task path in a command line
+id: 5b0d3c0e-7f0b-4c55-9a55-3f6b1c1b7a02
+status: experimental
+description: The agent sends its remote shell commands written for its own container, so its local task path shows up on the victim.
+references:
+    - https://www.s-rminform.com/latest-thinking/artex-in-the-wild-lessons-from-responding-to-agentic-ai-attacks
+author: Stop Artex Against
+date: 2026-12-25
+tags: [attack.execution, attack.t1059]
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    task:
+        CommandLine|re: '/tasks?/\d+/i\d+(?:/|\s|$)'
+    wrapper:
+        CommandLine|contains:
+            - 'artex-exec-wrap'
+            - '__artex-exec-drop'
+            - '/opt/artex/data/'
+    condition: 1 of them
+falsepositives:
+    - Authorised use of ARTEX
+level: high
