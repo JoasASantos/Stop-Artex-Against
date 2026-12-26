@@ -8,7 +8,7 @@ All of them do the same: hide API specs and source maps, and send agents that an
 | Apache 2.4 | [`apache/`](apache) | Needs mod_evasive or ModSecurity | Routing, real server |
 | HAProxy | [`haproxy/`](haproxy) | Yes, 429 | Routing and limit, real server |
 | Caddy 2 | [`caddy/`](caddy) | Needs a plugin | Routing, real server |
-| lighttpd | [`lighttpd/`](lighttpd) | Connections only | Routing, real server |
+| lighttpd | [`lighttpd/`](lighttpd) | No: use the CDN or balancer | Routing, real server |
 | Traefik 3 | [`traefik/`](traefik) | Yes, 429 | Routing and limit, real server. Canary values in the query string are not matched |
 | IIS 10 | [`iis/`](iis) | Yes, in logging mode first | **No**, only valid XML |
 | ModSecurity, Coraza | [`modsecurity/`](modsecurity) | Not included | Rules in the Coraza engine, by hand |

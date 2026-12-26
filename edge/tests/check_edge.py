@@ -44,8 +44,12 @@ def main():
         return 0, 'no answer'
     backend('app', 8080)
     backend('decoy', 8099)
-    if not get('/')[0]:
-        sys.exit('the edge does not answer')
+    for _ in range(40):  # health checks may need a few seconds to see the app
+        if get('/')[0] == 200:
+            break
+        time.sleep(.25)
+    else:
+        sys.exit('the edge does not reach the app')
     cases = [('visitor', '/', {}, 'app'), ('word inside a word', '/', {'ua': 'Mozilla/5.0 Cartexplorer/1'}, 'app'),
              ('normal path', '/backups-guide', {}, 'app'), ('curl', '/', {'ua': 'curl/8.7'}, 'app'),
              ('artex UA', '/', {'ua': 'artex-agent'}, 'decoy'), ('ARTeX UA', '/', {'ua': 'Mozilla/5.0 ARTeX'}, 'decoy'),
