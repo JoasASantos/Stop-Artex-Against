@@ -87,8 +87,11 @@ def parse_line(line):
     if line.startswith('{'):
         try:
             d = json.loads(line)
-        except ValueError:
-            return None
+        except ValueError:  # Apache writes odd bytes as \\xhh, which is not JSON: do not let that hide a client
+            try:
+                d = json.loads(re.sub(r'\\x([0-9a-fA-F]{2})', r'\\u00\1', line))
+            except ValueError:
+                return None
         if not isinstance(d, dict):
             return None
         ip = first(d, 'client_ip', 'remote_addr', 'ClientIP', 'c_ip', 'src_ip', 'ip', 'client')

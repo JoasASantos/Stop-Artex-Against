@@ -14,6 +14,10 @@
 | 09:00 | A journalist calls. A customer's security team calls. | Who answers? What do you say? |
 | Monday | Service is back. At 11:00 a vendor account signs in from a new country. | Did you plan for the return? |
 
+## Make it real
+
+Run the [emulator](../emulation/README.md) the week before, and use its real detection times instead of guesses.
+
 ## Afterwards
 
 - Turn each "I don't know" into a task with an owner and a date.

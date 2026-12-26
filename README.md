@@ -15,7 +15,9 @@ ARTEX is the reference case: state and criminal actors have used it in real intr
 | A company to protect | [Company plan](plan/README.md), with a guide for [15 business types](plan/by-business.md) |
 | 5 minutes | `python3 tools/artex_hunt.py /var/log/nginx/access.log` |
 | A suspicious host | `sudo python3 tools/artex_host_triage.py` |
-| nginx, HAProxy, ModSecurity | [`edge/`](edge) |
+| nginx, Apache, HAProxy, Caddy, lighttpd, Traefik, IIS, ModSecurity | [`edge/`](edge/README.md) |
+| A team to train | [Adversary emulation](emulation/README.md): replay the behaviour, safely |
+| One attacker behind many IPs, or fast flux | `python3 tools/rotation_hunt.py web access.jsonl` ([guide](docs/network-rotation.md)) |
 | Cloudflare, AWS WAF, Azure WAF | [`third_party/threatdefence/waf`](third_party/threatdefence/waf) |
 | Sentinel, Defender, Splunk, Elastic, Zeek, Suricata | [`third_party/threatdefence`](third_party/threatdefence) and [`detections/`](detections) |
 | An LLM gateway | `python3 tools/llm_gateway_hunt.py requests.jsonl` |
@@ -23,6 +25,16 @@ ARTEX is the reference case: state and criminal actors have used it in real intr
 | An incident right now | [docs/incident-response.md](docs/incident-response.md) |
 
 Tools need only Python 3.9+; `soc_triage.py` also needs the Anthropic SDK.
+
+## See it working
+
+The [emulator](emulation/README.md) replays an ARTEX-like agent without exploiting anything. When blocked, it pauses and returns from a new address. The scorecard shows which phases your detections caught, and which they missed:
+
+![Emulator and scorecard](docs/img/emulation-scorecard.png)
+
+Looking at one address at a time misses half of the agent. Joining addresses finds all of it:
+
+![Rotation and fast flux](docs/img/rotation-hunt.png)
 
 ## How the layers fit
 
@@ -44,13 +56,14 @@ Tools need only Python 3.9+; `soc_triage.py` also needs the Anthropic SDK.
 | [`PROMPT.md`](PROMPT.md) | Audit prompt for any AI |
 | [`plan/`](plan/README.md) | Company plan: phases, owners, metrics, sectors, architecture, IOC playbook, tabletop |
 | [`tools/`](tools) | Log hunter, host triage, console finder, LLM gateway hunter, containment, feeds |
-| [`edge/`](edge) | nginx with decoy routing, ModSecurity/Coraza, HAProxy |
+| [`emulation/`](emulation/README.md) | ARTEX-like agent, lab target, Windows and Linux endpoint scripts, scorecard |
+| [`edge/`](edge/README.md) | Decoy routing for seven web servers, ModSecurity/Coraza |
 | [`detections/`](detections) | Sigma, Suricata and YARA that add to ThreatDefence's |
 | [`deception/`](deception) | Decoy app with per-client credentials, and how to avoid being spotted |
 | [`ai-agents/`](ai-agents) | SOC triage and four agent roles |
 | [`iocs/`](iocs) | 412 sourced indicators, each with an action |
 | [`third_party/`](third_party/threatdefence) | ThreatDefence rules for ARTEX and 80+ other framework folders |
-| [`docs/`](docs) | [Overview](docs/overview.md) · [Other frameworks](docs/frameworks.md) · [Modus operandi](docs/modus-operandi.md) · [Fingerprints](docs/fingerprints.md) · [Hardening](docs/hardening.md) · [Incident response](docs/incident-response.md) · [Legal](docs/legal.md) · [Catalogue](docs/catalogue.md) |
+| [`docs/`](docs) | [Overview](docs/overview.md) · [Other frameworks](docs/frameworks.md) · [Modus operandi](docs/modus-operandi.md) · [Fingerprints](docs/fingerprints.md) · [IP rotation and fast flux](docs/network-rotation.md) · [Hardening](docs/hardening.md) · [Incident response](docs/incident-response.md) · [Legal](docs/legal.md) · [Catalogue](docs/catalogue.md) |
 
 ## What was tested
 
@@ -61,7 +74,10 @@ Tools need only Python 3.9+; `soc_triage.py` also needs the Anthropic SDK.
 | YARA | Real binaries built from v0.7.2; clean on `go`, `nuclei`, `ls` | Other forks and builds |
 | ModSecurity | 14 requests through the Coraza engine | ModSecurity itself |
 | Sigma | Converted to Splunk with pySigma | Run in a SIEM |
-| Suricata, nginx, HAProxy | Configuration loaded by the real programs in CI | Live traffic |
+| nginx, Apache, HAProxy, Caddy, lighttpd, Traefik | Real servers in CI: where 14 or more kinds of request end up | Production load. IIS was not run |
+| Suricata | Rules loaded by the real program in CI | Live traffic |
+| Emulator | Offline and live against the lab; Windows script run and cleaned up in CI | Comparison with a real ARTEX run |
+| `rotation_hunt.py` | Emulated agent among ordinary traffic, 8 random seeds | False positives on your logs |
 | `soc_triage.py` | Real SDK with a fake HTTP server | Quality of real answers |
 | ThreatDefence content | Sigma conversion, Suricata parsing, YARA compile | The rest; see their tests |
 

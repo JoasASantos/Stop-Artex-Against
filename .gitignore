@@ -6,3 +6,4 @@ containment/
 persona.json
 hunt.json
 .DS_Store
+out/

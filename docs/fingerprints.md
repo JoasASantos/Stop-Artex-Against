@@ -6,6 +6,7 @@
 | Short bursts, regular pauses while the model thinks | UA, IP and fork changes. Pause length depends on the model | `artex_hunt.py`: `think_act_cadence` |
 | Requests in the order of the bundled wordlist | UA change. Not a custom wordlist | `wordlist_order` |
 | One TLS fingerprint behind many User-Agents | UA change. Needs JA3/JA4 in the log | `tls_many_uas` |
+| One session, or one TLS fingerprint with errors, on many networks | IP rotation | `rotation_hunt.py` |
 | curl, python, ffuf and browser from one source | IP reuse only | `multi_tool` |
 | Spec downloaded, then its routes called; write, then read-back | UA and fork changes | `spec_then_api`, `write_readback` |
 | `i<intent>` and `zz<intent>` file names, `tasks/<n>/i<n>` paths | UA and IP changes | `detections/sigma/` |

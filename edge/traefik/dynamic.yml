@@ -1,0 +1,35 @@
+# Traefik v3, dynamic configuration (file provider).
+# Behind a CDN, set entryPoints.<name>.forwardedHeaders.trustedIPs to the CDN ranges only.
+http:
+  routers:
+    spec:
+      rule: 'PathRegexp(`(?i)(\.(js|css)\.map$|^/(swagger|swagger-ui|api-docs|redoc|openapi\.json|swagger\.json)(/|$))`)'
+      priority: 300
+      service: closed
+    decoy:
+      rule: >-
+        HeaderRegexp(`User-Agent`, `(?i)(^|[^a-z])(artex|artx)([^a-z]|$)|spa-api-recon|scopeweaver|antifox|^norma/[0-9]|cyberstrikeai|hexstrike|nyxstrike|blitzstrike|redamon|neurosploit|cybermes[-/]|clearwing|clpz-|lazyown|aria-x/|pentestcopilot|pentest-(?:ai|harness)[-/]|pentesterflow|pentestcode|agentic-bug-hunter|numasec|vigilo-(?:greybox|preflight)|raptor security scanner|decepticon[-/][a-z0-9]|autopt/[0-9]|0security|openhack|pensar(?:bot|-apex)|chainreactors/`)
+        || Path(`/.env`) || Path(`/backup`) || PathPrefix(`/backup/`)
+        || PathRegexp(`(?i)zz_no_such_user|zzq\.nonexistent|zzz[-_]nonexistent|nonexistent-i[0-9]+|zz-no-such-key|artex[-_]probe|notvalidb64`)
+      priority: 200
+      service: decoy
+    app:
+      rule: 'PathPrefix(`/`)'
+      priority: 1
+      middlewares: [per-client]
+      service: app
+  middlewares:
+    per-client:
+      rateLimit:
+        average: 20
+        burst: 60
+  services:
+    app:
+      loadBalancer:
+        servers: [{url: 'http://127.0.0.1:8080'}]
+    decoy:
+      loadBalancer:
+        servers: [{url: 'http://127.0.0.1:8099'}]
+    closed:  # no server: Traefik answers 503
+      loadBalancer:
+        servers: []

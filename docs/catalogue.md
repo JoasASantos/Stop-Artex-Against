@@ -29,6 +29,14 @@
 | [pasquini-dario/project_mantis](https://github.com/pasquini-dario/project_mantis) | Prompt-injection defence, [arXiv 2410.20911](https://arxiv.org/abs/2410.20911). No licence found |
 | Microsoft Sentinel Deception; Aikido Zen and Sidequest | Commercial, from vendor posts. Listed |
 
+## Emulation and practice
+| Project | Note |
+|---|---|
+| [`emulation/`](../emulation/README.md) | This repository: ARTEX-like behaviour, harmless |
+| [Atomic Red Team](https://github.com/redcanaryco/atomic-red-team) | Small tests per ATT&CK technique. Listed |
+| [MITRE Caldera](https://github.com/mitre/caldera) | Automated adversary emulation. Listed |
+| [Stratus Red Team](https://github.com/DataDog/stratus-red-team) | Cloud attack techniques. Listed |
+
 ## Know the other side
 | Project | Why |
 |---|---|

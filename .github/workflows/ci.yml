@@ -42,3 +42,26 @@ jobs:
           sudo cat /tmp/c /tmp/k | sudo tee /etc/haproxy/site.pem > /dev/null
           { printf 'defaults\n  mode http\n  timeout connect 5s\n  timeout client 30s\n  timeout server 30s\n'; cat edge/haproxy/artex.cfg; } > /tmp/h.cfg
           sudo haproxy -c -f /tmp/h.cfg
+  edge:
+    name: edge (${{ matrix.server }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        server: [nginx, apache, caddy, lighttpd, haproxy, traefik]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo bash edge/tests/run.sh ${{ matrix.server }}
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]
+    steps:
+      - uses: actions/checkout@v4
+      - name: endpoint emulation runs and cleans up
+        shell: cmd
+        run: ${{ matrix.shell }} -NoProfile -ExecutionPolicy Bypass -File emulation/endpoint/tests/check.ps1

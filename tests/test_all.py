@@ -1,5 +1,6 @@
 """python3 -m unittest discover -s tests   (standard library only)"""
 import contextlib
+import datetime as dt
 import importlib.util
 import io
 import json
@@ -14,6 +15,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
+from unittest import mock
 
 R = Path(__file__).resolve().parent.parent
 sys.dont_write_bytecode = True
@@ -263,6 +265,58 @@ class Others(unittest.TestCase):
         self.assertEqual(b.validate(rows), [])
         blocked = {r['value'] for r in rows if r['action'] in ('block', 'vet-then-block')}
         self.assertFalse(blocked & {'api.anthropic.com', 'api.deepseek.com', 'webhook.site', 'api.github.com'})
+
+
+class Emulation(unittest.TestCase):
+    def setUp(self):
+        root = Path(__file__).resolve().parent.parent
+        sys.path[:0] = [str(root / 'emulation'), str(root / 'tools')]
+        import artex_emulator
+        import rotation_hunt
+        import scorecard
+        self.emu, self.rot, self.card = artex_emulator, rotation_hunt, scorecard
+
+    def test_offline_is_caught(self):
+        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
+            for seed in range(1, 9):
+                self.emu.main(['--offline', d, '--seed', str(seed)])
+                r = self.card.score(d)
+                self.assertEqual(r['seen_joined'], r['agent_ips'], seed)
+                self.assertGreater(r['agent_ips'], 2)
+                self.assertEqual((r['false_ips'], r['flux_found'], r['flux_false']), ([], 1, []), seed)
+
+    def test_refuses_target_without_proof(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / 's.json'
+            with mock.patch.object(self.emu, 'scope_file', lambda: p), mock.patch.object(self.emu, 'is_loopback', lambda h: False), \
+                    mock.patch.object(self.emu.http.client, 'HTTPConnection', side_effect=OSError('down')) as net, \
+                    contextlib.redirect_stdout(io.StringIO()):
+                with self.assertRaises(SystemExit):
+                    self.emu.main(['--target', 'http://shop.example'])
+                net.assert_not_called()
+                self.emu.main(['--init-scope', 'shop.example', '--days', '900'])
+                until = json.loads(p.read_text())['shop.example']['until']
+                self.assertLessEqual((dt.date.fromisoformat(until) - dt.date.today()).days, 30)
+                with self.assertRaises(SystemExit):
+                    self.emu.main(['--target', 'http://shop.example'])
+                self.assertEqual(net.call_count, 1)
+
+    def test_rotation_ignores_ordinary_sharing(self):
+        rows = []
+        for i in range(300):  # many people, one browser fingerprint, few errors; one phone on two networks
+            rows.append(dict(ts=T0 + i, client_ip=f'8.8.{i % 60}.7', uri='/', status=200, user_agent=CHROME, ja4='t13d', session=f's{i % 60}'))
+        rows += [dict(ts=T0 + i, client_ip=f'9.9.{i % 2}.7', uri='/', status=200, user_agent=CHROME, session='phone') for i in range(50)]
+        self.assertEqual(self.rot.web([json.dumps(r) for r in rows]), [])
+
+    def test_dns_formats(self):
+        eve = [json.dumps({'timestamp': '2026-12-01T00:00:%02dZ' % i, 'event_type': 'dns', 'dns': {'type': 'answer', 'rrname': 'f.example', 'answers': [
+            {'rrname': 'f.example', 'rrtype': 'A', 'ttl': 60, 'rdata': f'10.{i}.0.1'}]}}) for i in range(20)]
+        self.assertEqual([x['domain'] for x in self.rot.dns(eve)], ['f.example'])
+        self.assertEqual(self.rot.dns(eve, allow=['example']), [])
+
+    def test_apache_escapes(self):
+        ln = '{"ts":%d,"client_ip":"8.8.8.9","method":"GET","uri":"/","status":200,"user_agent":"artex-agent \\x80"}' % T0
+        self.assertIn('ua_branded', run([ln])['8.8.8.9']['signals'])
 
 
 if __name__ == '__main__':
